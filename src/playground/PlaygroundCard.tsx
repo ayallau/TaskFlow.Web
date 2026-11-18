@@ -33,12 +33,24 @@ export function PlaygroundCard({
       </div>
 
       {toggleable && (
-        <button type="button" onClick={() => setIsVisible((prev) => !prev)}>
-          {isVisible ? stopLabel : startLabel}
-        </button>
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              setIsVisible((prev) => !prev);
+              console.log(
+                `${title} is now ${!isVisible ? "visible" : "hidden"}`,
+              );
+            }}
+          >
+            {isVisible ? stopLabel : startLabel}
+          </button>
+        </div>
       )}
 
-      {(!toggleable || isVisible) && children}
+      {(!toggleable || isVisible) && (
+        <div style={{ marginTop: "1rem" }}>{children}</div>
+      )}
     </section>
   );
 }
