@@ -8,6 +8,7 @@ import { InfiniteEffectLoopExample } from "./examples/InfiniteEffectLoopExample"
 import { StaleCounter } from "./examples/StaleValues";
 import { DerivedValueExample } from "./examples/DerivedValueExample";
 import { TaskTimerExample } from "./examples/TaskTimerExample";
+import { TimerControls } from "./examples/D14S6-useRef-TimerControls";
 
 export function Playground() {
   const [showEffectDemo, setShowEffectDemo] = useState(false);
@@ -155,6 +156,13 @@ export function Playground() {
         toggleable={false}
       >
         <TaskTimerExample />
+      </PlaygroundCard>
+
+      <PlaygroundCard
+        title="Timer Controls"
+        description="Demonstrates using useRef to store a mutable value that persists across renders."
+      >
+        <TimerControls />
       </PlaygroundCard>
 
       <footer className="playground-footer">
