@@ -10,6 +10,7 @@ import { DerivedValueExample } from "./examples/DerivedValueExample";
 import { TaskTimerExample } from "./examples/TaskTimerExample";
 import { TimerControls } from "./examples/D14S6-useRef-TimerControls";
 import { ToggleExample } from "./examples/ToggleExample";
+import { PreviousValueExample } from "./examples/PreviousValueExample";
 
 export function Playground() {
   const [showEffectDemo, setShowEffectDemo] = useState(false);
@@ -162,6 +163,13 @@ export function Playground() {
         <ToggleExample />
         <p>State 2</p>
         <ToggleExample />
+      </PlaygroundCard>
+
+      <PlaygroundCard
+        title="usePrevious Hook"
+        description="Demonstrates tracking the previous value using useRef and useEffect."
+      >
+        <PreviousValueExample />
       </PlaygroundCard>
 
       <footer className="playground-footer">Console output only — experiments are isolated from TaskFlow.</footer>
