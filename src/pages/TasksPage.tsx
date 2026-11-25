@@ -9,6 +9,10 @@ import { useSearchParams } from "react-router";
 
 type LoadStatus = "idle" | "loading" | "success" | "error";
 
+// ═══════════════════════════════════════════════════════════
+// Constants and Local State Management
+// ═══════════════════════════════════════════════════════════
+
 export function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
 
@@ -18,19 +22,32 @@ export function TasksPage() {
   const statusParam = searchParams.get("status");
   const priorityParam = searchParams.get("priority");
 
-  const status =
-    statusParam === "open" || statusParam === "done" ? statusParam : "all";
+  const status = statusParam === "open" || statusParam === "done" ? statusParam : "all";
 
   const priority =
-    priorityParam === "low" ||
-    priorityParam === "medium" ||
-    priorityParam === "high"
-      ? priorityParam
-      : "all";
+    priorityParam === "low" || priorityParam === "medium" || priorityParam === "high" ? priorityParam : "all";
+
+  // --- Visible tasks derived value ---
+  const visibleTasks = tasks.filter((task) => {
+    const matchesSearch = task.title.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesStatus = status === "all" || task.status === status;
+
+    const matchesPriority = priority === "all" || task.priority === priority;
+
+    return matchesSearch && matchesStatus && matchesPriority;
+  });
+
+  const visibleTasksCount = visibleTasks.length;
+  // --- ---
 
   const [loadStatus, setLoadStatus] = useState<LoadStatus>("idle");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // ═══════════════════════════════════════════════════════════
+  // Event Handlers
+  // ═══════════════════════════════════════════════════════════
 
   function handleRefresh() {
     setRefreshKey((prev) => prev + 1);
@@ -87,57 +104,9 @@ export function TasksPage() {
     );
   }
 
-  const visibleTasks = tasks.filter((task) => {
-    const matchesSearch = task.title
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-
-    const matchesStatus = status === "all" || task.status === status;
-
-    const matchesPriority = priority === "all" || task.priority === priority;
-
-    return matchesSearch && matchesStatus && matchesPriority;
-  });
-
-  const visibleTasksCount = visibleTasks.length;
-
   function handleClearFilters() {
     setSearchParams({}, { replace: true });
   }
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadTasks() {
-      setLoadStatus("loading");
-      setLoadError(null);
-
-      try {
-        const data = await getTasks(controller.signal);
-
-        if (controller.signal.aborted) return;
-
-        setTasks(data);
-        setLoadStatus("success");
-      } catch (error) {
-        if (controller.signal.aborted) return;
-
-        setLoadError(
-          error instanceof Error ? error.message : "Failed to load tasks",
-        );
-        setLoadStatus("error");
-      }
-    }
-
-    void loadTasks();
-
-    return () => controller.abort();
-  }, [refreshKey]);
-
-  useEffect(() => {
-    const label = visibleTasksCount === 1 ? "task" : "tasks";
-    document.title = `TaskFlow (${visibleTasksCount} ${label})`;
-  }, [visibleTasksCount]);
 
   function handleAddTask(task: Task) {
     setTasks((prevTasks) => [...prevTasks, task]);
@@ -160,6 +129,46 @@ export function TasksPage() {
     );
   }
 
+  // ═══════════════════════════════════════════════════════════
+  // Effects
+  // ═══════════════════════════════════════════════════════════
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadTasks() {
+      setLoadStatus("loading");
+      setLoadError(null);
+
+      try {
+        const data = await getTasks(controller.signal);
+
+        if (controller.signal.aborted) return;
+
+        setTasks(data);
+        setLoadStatus("success");
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        setLoadError(error instanceof Error ? error.message : "Failed to load tasks");
+        setLoadStatus("error");
+      }
+    }
+
+    void loadTasks();
+
+    return () => controller.abort();
+  }, [refreshKey]);
+
+  useEffect(() => {
+    const label = visibleTasksCount === 1 ? "task" : "tasks";
+    document.title = `TaskFlow (${visibleTasksCount} ${label})`;
+  }, [visibleTasksCount]);
+
+  // ═══════════════════════════════════════════════════════════
+  // Render JSX
+  // ═══════════════════════════════════════════════════════════
+
   return (
     <Section title="Tasks">
       <Section title="Add Task">
@@ -167,10 +176,7 @@ export function TasksPage() {
       </Section>
 
       <Section title="Search Task">
-        <TaskSearch
-          searchTerm={searchTerm}
-          onSearchChange={handleSearchChange}
-        />
+        <TaskSearch searchTerm={searchTerm} onSearchChange={handleSearchChange} />
       </Section>
 
       <Section title="Filter Tasks">
@@ -203,34 +209,22 @@ export function TasksPage() {
       </Section>
 
       <Section title={`Task List (${visibleTasksCount})`}>
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={loadStatus === "loading"}
-        >
+        <button type="button" onClick={handleRefresh} disabled={loadStatus === "loading"}>
           Refresh Tasks
         </button>
 
         {loadStatus === "loading" && <p role="status">Loading tasks...</p>}
 
-        {loadStatus === "error" && (
-          <p role="alert">Failed to load tasks: {loadError}</p>
-        )}
+        {loadStatus === "error" && <p role="alert">Failed to load tasks: {loadError}</p>}
 
-        {loadStatus === "success" && tasks.length === 0 && (
-          <p>No tasks available.</p>
-        )}
+        {loadStatus === "success" && tasks.length === 0 && <p>No tasks available.</p>}
 
-        {loadStatus === "success" &&
-          tasks.length > 0 &&
-          visibleTasksCount === 0 && <p>No tasks match the current filters.</p>}
+        {loadStatus === "success" && tasks.length > 0 && visibleTasksCount === 0 && (
+          <p>No tasks match the current filters.</p>
+        )}
 
         {loadStatus === "success" && tasks.length > 0 && (
-          <TaskList
-            tasks={visibleTasks}
-            onDelete={handleDeleteTask}
-            onToggleStatus={handleToggleStatus}
-          />
+          <TaskList tasks={visibleTasks} onDelete={handleDeleteTask} onToggleStatus={handleToggleStatus} />
         )}
       </Section>
     </Section>
