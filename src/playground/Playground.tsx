@@ -9,6 +9,7 @@ import { StaleCounter } from "./examples/StaleValues";
 import { DerivedValueExample } from "./examples/DerivedValueExample";
 import { TaskTimerExample } from "./examples/TaskTimerExample";
 import { TimerControls } from "./examples/D14S6-useRef-TimerControls";
+import { ToggleExample } from "./examples/ToggleExample";
 
 export function Playground() {
   const [showEffectDemo, setShowEffectDemo] = useState(false);
@@ -18,10 +19,7 @@ export function Playground() {
     ClosureCounterExample();
   }
 
-  const isValidInterval =
-    Number.isFinite(intervalInput) &&
-    intervalInput >= 100 &&
-    intervalInput <= 10000;
+  const isValidInterval = Number.isFinite(intervalInput) && intervalInput >= 100 && intervalInput <= 10000;
 
   function handleUpdateInterval() {
     if (!isValidInterval) {
@@ -35,10 +33,7 @@ export function Playground() {
     <main className="playground">
       <header className="playground-header">
         <h1>TaskFlow Playground</h1>
-        <p>
-          React and JavaScript experiments. Open browser DevTools to inspect
-          console output.
-        </p>
+        <p>React and JavaScript experiments. Open browser DevTools to inspect console output.</p>
       </header>
 
       <section className="playground-card">
@@ -76,9 +71,7 @@ export function Playground() {
             max={10000}
             step={100}
             value={intervalInput}
-            onChange={(event) =>
-              setIntervalInput(event.currentTarget.valueAsNumber)
-            }
+            onChange={(event) => setIntervalInput(event.currentTarget.valueAsNumber)}
           />
 
           <button
@@ -110,8 +103,7 @@ export function Playground() {
           <div>
             <h2>Derived Value</h2>
             <p>
-              Demonstrates calculating derived values directly from state
-              without redundant effects or additional state.
+              Demonstrates calculating derived values directly from state without redundant effects or additional state.
             </p>
           </div>
 
@@ -165,9 +157,14 @@ export function Playground() {
         <TimerControls />
       </PlaygroundCard>
 
-      <footer className="playground-footer">
-        Console output only — experiments are isolated from TaskFlow.
-      </footer>
+      <PlaygroundCard title="useToggle Hook" description="Demonstrates a custom hook for toggling boolean state.">
+        <p>State 1</p>
+        <ToggleExample />
+        <p>State 2</p>
+        <ToggleExample />
+      </PlaygroundCard>
+
+      <footer className="playground-footer">Console output only — experiments are isolated from TaskFlow.</footer>
     </main>
   );
 }
