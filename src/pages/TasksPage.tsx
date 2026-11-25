@@ -6,14 +6,14 @@ import { TaskList } from "../components/task/TaskList";
 import { TaskSearch } from "../components/task/TaskSearch";
 import { getTasks } from "../services/tasksService";
 import { useSearchParams } from "react-router";
+import { useToggle } from "../hooks/useToggle";
 
 type LoadStatus = "idle" | "loading" | "success" | "error";
 
-// ═══════════════════════════════════════════════════════════
-// Constants and Local State Management
-// ═══════════════════════════════════════════════════════════
-
 export function TasksPage() {
+  // ═══════════════════════════════════════════════════════════
+  // Constants and Local State Management
+  // ═══════════════════════════════════════════════════════════
   const [tasks, setTasks] = useState<Task[]>([]);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -44,6 +44,8 @@ export function TasksPage() {
   const [loadStatus, setLoadStatus] = useState<LoadStatus>("idle");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const { value: isTaskFormOpen, toggle: toggleTaskForm } = useToggle(false);
 
   // ═══════════════════════════════════════════════════════════
   // Event Handlers
@@ -172,7 +174,11 @@ export function TasksPage() {
   return (
     <Section title="Tasks">
       <Section title="Add Task">
-        <TaskForm onAddTask={handleAddTask} />
+        <button type="button" onClick={toggleTaskForm} aria-expanded={isTaskFormOpen}>
+          {isTaskFormOpen ? "Close Form" : "Add Task"}
+        </button>
+
+        {isTaskFormOpen && <TaskForm onAddTask={handleAddTask} />}
       </Section>
 
       <Section title="Search Task">

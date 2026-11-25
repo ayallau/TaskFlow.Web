@@ -1,9 +1,5 @@
-import { useState } from "react";
-import type {
-  TaskFormValues,
-  TaskFormErrors,
-  TaskFormTouched,
-} from "../../types/taskFormValues";
+import { useEffect, useRef, useState } from "react";
+import type { TaskFormValues, TaskFormErrors, TaskFormTouched } from "../../types/taskFormValues";
 import type { Task } from "../../types/task";
 
 type TaskFormProps = {
@@ -53,14 +49,12 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
   const [touched, setTouched] = useState<TaskFormTouched>(initialTouched);
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
+  const titleInputRef = useRef<HTMLInputElement>(null);
+
   const currentErrors = validateTaskForm(form);
-  const showTitleError =
-    (touched.title || submitAttempted) && Boolean(currentErrors.title);
-  const showAssigneeError =
-    (touched.assignee || submitAttempted) && Boolean(currentErrors.assignee);
-  const showDescriptionError =
-    (touched.description || submitAttempted) &&
-    Boolean(currentErrors.description);
+  const showTitleError = (touched.title || submitAttempted) && Boolean(currentErrors.title);
+  const showAssigneeError = (touched.assignee || submitAttempted) && Boolean(currentErrors.assignee);
+  const showDescriptionError = (touched.description || submitAttempted) && Boolean(currentErrors.description);
 
   //==================== Task Form > Handlers
 
@@ -94,6 +88,12 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
     }));
   }
 
+  //==================== Effects
+
+  useEffect(() => {
+    titleInputRef.current?.focus();
+  }, []);
+
   //==================== Render
 
   return (
@@ -101,12 +101,11 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
       <div>
         <label htmlFor="task-title">Title</label>
         <input
+          ref={titleInputRef}
           type="text"
           id="task-title"
           value={form.title}
-          onChange={(event) =>
-            setForm({ ...form, title: event.currentTarget.value })
-          }
+          onChange={(event) => setForm({ ...form, title: event.currentTarget.value })}
           onBlur={() => handleBlur("title")}
           aria-invalid={showTitleError}
           aria-describedby={showTitleError ? "task-title-error" : undefined}
@@ -123,13 +122,9 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
         <textarea
           id="task-description"
           value={form.description}
-          onChange={(event) =>
-            setForm({ ...form, description: event.currentTarget.value })
-          }
+          onChange={(event) => setForm({ ...form, description: event.currentTarget.value })}
           aria-invalid={showDescriptionError}
-          aria-describedby={
-            showDescriptionError ? "task-description-error" : undefined
-          }
+          aria-describedby={showDescriptionError ? "task-description-error" : undefined}
         />
         {showDescriptionError && (
           <p id="task-description-error" role="alert">
@@ -162,13 +157,9 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
           type="text"
           id="task-assignee"
           value={form.assignee}
-          onChange={(event) =>
-            setForm({ ...form, assignee: event.currentTarget.value })
-          }
+          onChange={(event) => setForm({ ...form, assignee: event.currentTarget.value })}
           aria-invalid={showAssigneeError}
-          aria-describedby={
-            showAssigneeError ? "task-assignee-error" : undefined
-          }
+          aria-describedby={showAssigneeError ? "task-assignee-error" : undefined}
         />
         {showAssigneeError && (
           <p id="task-assignee-error" role="alert">
