@@ -1,24 +1,16 @@
-import { useEffect, useState } from "react";
 import { Outlet, Link } from "react-router";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { MainContent } from "./MainContent";
 import { Section } from "../shared/Section";
+import { useLocalStorage } from "../../hooks/useLocalStorage";
 
 type AppLayoutProps = {
   onLogout: () => void;
 };
 
 export function AppLayout({ onLogout }: AppLayoutProps) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => {
-    const storedValue = localStorage.getItem("taskflow.sidebarOpen");
-
-    return storedValue === null ? true : storedValue === "true";
-  });
-
-  useEffect(() => {
-    localStorage.setItem("taskflow.sidebarOpen", isSidebarOpen.toString());
-  }, [isSidebarOpen]);
+  const [isSidebarOpen, setIsSidebarOpen] = useLocalStorage<boolean>("taskflow.sidebarOpen", true);
 
   return (
     <>
