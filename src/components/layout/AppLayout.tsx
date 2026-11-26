@@ -34,9 +34,14 @@ export function AppLayout({ onLogout }: AppLayoutProps) {
       <MainContent>
         <Outlet />
       </MainContent>
+
       <Section title="Links">
         <div>
           <Link to="/login">Go to Login Page</Link>
+          <br />
+          <a href="/playground.html" target="_blank" rel="noopener noreferrer">
+            Open Playground
+          </a>
         </div>
       </Section>
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PlaygroundCard } from "./PlaygroundCard";
+import { Counter } from "./examples/CounterExample";
 import { EffectCleanupExample } from "./examples/EffectCleanupExample";
 import { ClosureCounterExample } from "./examples/ClosureCounterExample";
 import { StrictModeDemo } from "./examples/StrictModeDemoWithUseEffect";
@@ -36,6 +37,9 @@ export function Playground() {
       <header className="playground-header">
         <h1>TaskFlow Playground</h1>
         <p>React and JavaScript experiments. Open browser DevTools to inspect console output.</p>
+        <a href="/" target="_blank" rel="noopener noreferrer">
+          Open TaskFlow App
+        </a>
       </header>
 
       <section className="playground-card">
@@ -51,6 +55,19 @@ export function Playground() {
         <button type="button" onClick={handleRunCounter}>
           Run Example
         </button>
+      </section>
+
+      <section className="playground-card">
+        <div className="playground-card-heading">
+          <div>
+            <h2>Counter Example</h2>
+            <p>Demonstrates a simple counter with state management.</p>
+          </div>
+
+          <span className="playground-tag">React</span>
+        </div>
+
+        <Counter />
       </section>
 
       <section className="playground-card">
