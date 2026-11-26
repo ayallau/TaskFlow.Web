@@ -1,45 +1,20 @@
-import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { Task } from "../types/task";
 import { getTasks } from "../services/tasksService";
 import { routePaths } from "../routes/routePaths";
+import { useFetch } from "../hooks/useFetch";
 
 export function TaskDetailsPage() {
+  // ----- Get task ID from route params and validate it
   const { id } = useParams<{ id: string }>();
   const taskId = Number(id);
-
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
   const isValidId = !!id && Number.isSafeInteger(taskId) && taskId > 0;
 
-  useEffect(() => {
-    const controller = new AbortController();
+  // ----- Fetch tasks using custom hook
+  const { data, isLoading, error } = useFetch<Task[]>(getTasks);
+  const tasks = data ?? [];
 
-    async function loadTasks() {
-      try {
-        const data = await getTasks(controller.signal);
-
-        if (controller.signal.aborted) return;
-
-        setTasks(data);
-      } catch (err) {
-        if (controller.signal.aborted) return;
-
-        setError(err instanceof Error ? err.message : "Failed to load tasks");
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void loadTasks();
-
-    return () => controller.abort();
-  }, []);
-
+  // ----- Early returns for invalid ID, loading, and error states
   if (!isValidId) {
     return <p>Invalid task ID.</p>;
   }
@@ -52,17 +27,20 @@ export function TaskDetailsPage() {
     return <p role="alert">{error}</p>;
   }
 
+  // ----- Find the current task index in the tasks array
   const currentIndex = tasks.findIndex((item) => item.id === taskId);
 
   if (currentIndex === -1) {
     return <p>Task not found.</p>;
   }
 
+  // ----- Get the current task and its neighbors
   const task = tasks[currentIndex];
 
   const previousTask = tasks[currentIndex - 1];
   const nextTask = tasks[currentIndex + 1];
 
+  // ----- Render JSX
   return (
     <article>
       <h1>{task.title}</h1>
@@ -76,9 +54,7 @@ export function TaskDetailsPage() {
 
       <nav aria-label="Task navigation">
         {previousTask ? (
-          <Link to={`${routePaths.tasks}/${previousTask.id}`}>
-            Previous Task |
-          </Link>
+          <Link to={`${routePaths.tasks}/${previousTask.id}`}>Previous Task |</Link>
         ) : (
           <span>Previous Task |</span>
         )}
@@ -87,11 +63,7 @@ export function TaskDetailsPage() {
           ({currentIndex + 1} / {tasks.length})
         </span>
 
-        {nextTask ? (
-          <Link to={`${routePaths.tasks}/${nextTask.id}`}>| Next Task</Link>
-        ) : (
-          <span>| Next Task</span>
-        )}
+        {nextTask ? <Link to={`${routePaths.tasks}/${nextTask.id}`}>| Next Task</Link> : <span>| Next Task</span>}
       </nav>
     </article>
   );
