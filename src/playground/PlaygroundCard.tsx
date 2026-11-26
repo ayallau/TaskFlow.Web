@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from "react";
 
+type LessonId = `D${number}S${number}` | `D${number}EX${number}`;
+
 type PlaygroundCardProps = {
   title: string;
   description: string;
+  lessonId: LessonId;
   tag?: string;
   children: ReactNode;
   toggleable?: boolean;
@@ -13,7 +16,8 @@ type PlaygroundCardProps = {
 export function PlaygroundCard({
   title,
   description,
-  tag = "React",
+  tag,
+  lessonId,
   children,
   toggleable = true,
   startLabel = "Start Demo",
@@ -29,7 +33,11 @@ export function PlaygroundCard({
           <p>{description}</p>
         </div>
 
-        <span className="playground-tag">{tag}</span>
+        <div className="playground-tags">
+          <span className="playground-lesson-id">{lessonId}</span>
+
+          <span className="playground-tag">{tag}</span>
+        </div>
       </div>
 
       {toggleable && (
@@ -38,9 +46,7 @@ export function PlaygroundCard({
             type="button"
             onClick={() => {
               setIsVisible((prev) => !prev);
-              console.log(
-                `${title} is now ${!isVisible ? "visible" : "hidden"}`,
-              );
+              console.log(`${title} is now ${!isVisible ? "visible" : "hidden"}`);
             }}
           >
             {isVisible ? stopLabel : startLabel}
@@ -48,9 +54,7 @@ export function PlaygroundCard({
         </div>
       )}
 
-      {(!toggleable || isVisible) && (
-        <div style={{ marginTop: "1rem" }}>{children}</div>
-      )}
+      {(!toggleable || isVisible) && <div style={{ marginTop: "1rem" }}>{children}</div>}
     </section>
   );
 }

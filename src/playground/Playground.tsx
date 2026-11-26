@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { PlaygroundCard } from "./PlaygroundCard";
-import { Counter } from "./examples/CounterExample";
-import { EffectCleanupExample } from "./examples/EffectCleanupExample";
-import { ClosureCounterExample } from "./examples/ClosureCounterExample";
-import { StrictModeDemo } from "./examples/StrictModeDemoWithUseEffect";
+import { Counter } from "./examples/D6EX5-useState-CounterExample.tsx";
+import { EffectCleanupExample } from "./examples/D9S5-useEffect-EffectCleanupExample.tsx";
+import { ClosureCounterExample } from "./examples/D9S7-Closures-ClosureCounterExample.ts";
+import { StrictModeDemo } from "./examples/D9S2-useEffect-StrictModeDemo.tsx";
 import "./Playground.css";
-import { InfiniteEffectLoopExample } from "./examples/InfiniteEffectLoopExample";
-import { StaleCounter } from "./examples/StaleValues";
-import { DerivedValueExample } from "./examples/DerivedValueExample";
-import { TaskTimerExample } from "./examples/TaskTimerExample";
+import { InfiniteEffectLoopExample } from "./examples/D9S6-useEffect-InfiniteEffectLoopExample.tsx";
+import { StaleCounter } from "./examples/D9S7-useEffect-StaleCounter.tsx";
+import { DerivedValueExample } from "./examples/D9EX4-DerivedValueExample.tsx";
+import { TaskTimerExample } from "./examples/D9EX5-useEffect-TaskTimerExample.tsx";
 import { TimerControls } from "./examples/D14S6-useRef-TimerControls";
-import { ToggleExample } from "./examples/ToggleExample";
-import { PreviousValueExample } from "./examples/PreviousValueExample";
-import { FetchExample } from "./examples/FetchExample";
+import { ToggleExample } from "./examples/D14EX1-useToggle-ToggleExample.tsx";
+import { PreviousValueExample } from "./examples/D14EX4-usePrevious-PreviousValueExample.tsx";
+import { FetchExample } from "./examples/D14EX5-useFetch-FetchExample.tsx";
 
 export function Playground() {
   const [showEffectDemo, setShowEffectDemo] = useState(false);
@@ -42,44 +42,32 @@ export function Playground() {
         </a>
       </header>
 
-      <section className="playground-card">
-        <div className="playground-card-heading">
-          <div>
-            <h2>Closure Counter</h2>
-            <p>Demonstrate lexical scope and independent bindings.</p>
-          </div>
-
-          <span className="playground-tag">JavaScript</span>
-        </div>
-
+      <PlaygroundCard
+        title="Closure Counter"
+        description="Demonstrate lexical scope and independent bindings."
+        lessonId="D9S7"
+        tag="JavaScript"
+      >
         <button type="button" onClick={handleRunCounter}>
           Run Example
         </button>
-      </section>
+      </PlaygroundCard>
 
-      <section className="playground-card">
-        <div className="playground-card-heading">
-          <div>
-            <h2>Counter Example</h2>
-            <p>Demonstrates a simple counter with state management.</p>
-          </div>
-
-          <span className="playground-tag">React</span>
-        </div>
-
+      <PlaygroundCard
+        title="Counter Example"
+        description="Demonstrates a simple counter with state management."
+        lessonId="D6EX5"
+        tag="React"
+      >
         <Counter />
-      </section>
+      </PlaygroundCard>
 
-      <section className="playground-card">
-        <div className="playground-card-heading">
-          <div>
-            <h2>Effect Cleanup</h2>
-            <p>Change the interval and observe cleanup before setup.</p>
-          </div>
-
-          <span className="playground-tag">React</span>
-        </div>
-
+      <PlaygroundCard
+        title="Effect Cleanup"
+        description="Change the interval and observe cleanup before setup."
+        lessonId="D9S5"
+        tag="React"
+      >
         <div className="playground-controls">
           <label htmlFor="interval-ms">Interval (ms)</label>
 
@@ -115,26 +103,22 @@ export function Playground() {
         </p>
 
         {showEffectDemo && <EffectCleanupExample intervalMs={intervalMs} />}
-      </section>
+      </PlaygroundCard>
 
-      <section className="playground-card">
-        <div className="playground-card-heading">
-          <div>
-            <h2>Derived Value</h2>
-            <p>
-              Demonstrates calculating derived values directly from state without redundant effects or additional state.
-            </p>
-          </div>
-
-          <span className="playground-tag">React</span>
-        </div>
-
+      <PlaygroundCard
+        title="Derived Value"
+        description="Demonstrates calculating derived values directly from state without redundant effects or additional state."
+        lessonId="D9EX4"
+        tag="React"
+      >
         <DerivedValueExample />
-      </section>
+      </PlaygroundCard>
 
       <PlaygroundCard
         title="StrictMode Demo"
         description="Inspect effect setup, cleanup and timer behavior."
+        lessonId="D9S2"
+        tag="React"
         startLabel="Run Demo"
         stopLabel="Stop Demo"
       >
@@ -144,6 +128,8 @@ export function Playground() {
       <PlaygroundCard
         title="Infinite Effect Loop"
         description="Demonstrates an effect that repeatedly updates its own dependency."
+        lessonId="D9S6"
+        tag="React"
         startLabel="Start Loop"
         stopLabel="Stop Loop"
       >
@@ -151,8 +137,10 @@ export function Playground() {
       </PlaygroundCard>
 
       <PlaygroundCard
-        title="Stale Counter"
-        description="Demonstrates stale values in a closure."
+        title="Stale Closure"
+        description="Demonstrates stale closures in useEffect and how functional updates access the latest state."
+        lessonId="D9S7"
+        tag="React"
         startLabel="Start Counter"
         stopLabel="Stop Counter"
       >
@@ -162,9 +150,10 @@ export function Playground() {
       <PlaygroundCard
         title="Task Timer"
         description="Demonstrates interval setup, cleanup, and functional state updates."
+        lessonId="D9EX5"
+        tag="React"
         startLabel="Start Timer"
         stopLabel="Stop Timer"
-        toggleable={false}
       >
         <TaskTimerExample />
       </PlaygroundCard>
@@ -172,11 +161,18 @@ export function Playground() {
       <PlaygroundCard
         title="Timer Controls"
         description="Demonstrates using useRef to store a mutable value that persists across renders."
+        lessonId="D14S6"
+        tag="React"
       >
         <TimerControls />
       </PlaygroundCard>
 
-      <PlaygroundCard title="useToggle Hook" description="Demonstrates a custom hook for toggling boolean state.">
+      <PlaygroundCard
+        title="useToggle Hook"
+        description="Demonstrates a custom hook for toggling boolean state."
+        lessonId="D14EX1"
+        tag="React"
+      >
         <p>State 1</p>
         <ToggleExample />
         <p>State 2</p>
@@ -186,11 +182,18 @@ export function Playground() {
       <PlaygroundCard
         title="usePrevious Hook"
         description="Demonstrates tracking the previous value using useRef and useEffect."
+        lessonId="D14EX4"
+        tag="React"
       >
         <PreviousValueExample />
       </PlaygroundCard>
 
-      <PlaygroundCard title="useFetch Hook" description="Demonstrates reusable API loading logic.">
+      <PlaygroundCard
+        title="useFetch Hook"
+        description="Demonstrates reusable API loading logic."
+        lessonId="D14EX5"
+        tag="React"
+      >
         <FetchExample />
       </PlaygroundCard>
 

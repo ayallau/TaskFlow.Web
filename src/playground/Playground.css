@@ -65,6 +65,17 @@ body {
   font-weight: 600;
 }
 
+.playground-lesson-id {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: #e2e8f0;
+  color: #334155;
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .playground button {
   background: #2563eb;
   color: white;
