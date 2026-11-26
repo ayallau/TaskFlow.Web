@@ -11,6 +11,7 @@ import { TaskTimerExample } from "./examples/TaskTimerExample";
 import { TimerControls } from "./examples/D14S6-useRef-TimerControls";
 import { ToggleExample } from "./examples/ToggleExample";
 import { PreviousValueExample } from "./examples/PreviousValueExample";
+import { FetchExample } from "./examples/FetchExample";
 
 export function Playground() {
   const [showEffectDemo, setShowEffectDemo] = useState(false);
@@ -170,6 +171,10 @@ export function Playground() {
         description="Demonstrates tracking the previous value using useRef and useEffect."
       >
         <PreviousValueExample />
+      </PlaygroundCard>
+
+      <PlaygroundCard title="useFetch Hook" description="Demonstrates reusable API loading logic.">
+        <FetchExample />
       </PlaygroundCard>
 
       <footer className="playground-footer">Console output only — experiments are isolated from TaskFlow.</footer>
