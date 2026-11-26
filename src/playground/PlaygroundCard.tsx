@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from "react";
 
-type LessonId = `D${number}S${number}` | `D${number}EX${number}`;
+type LessonId =
+  | `D${number}S${number}`
+  | `D${number}S${number}${"A" | "B"}`
+  | `D${number}EX${number}`
+  | `D${number}EX${number}${"A" | "B"}`;
 
 type PlaygroundCardProps = {
   title: string;

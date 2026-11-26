@@ -2,11 +2,11 @@ import { useState } from "react";
 import { PlaygroundCard } from "./PlaygroundCard";
 import { Counter } from "./examples/D6EX5-useState-CounterExample.tsx";
 import { EffectCleanupExample } from "./examples/D9S5-useEffect-EffectCleanupExample.tsx";
-import { ClosureCounterExample } from "./examples/D9S7-Closures-ClosureCounterExample.ts";
+import { ClosureCounterExample } from "./examples/D9S7A-Closures-ClosureCounterExample.ts";
 import { StrictModeDemo } from "./examples/D9S2-useEffect-StrictModeDemo.tsx";
 import "./Playground.css";
 import { InfiniteEffectLoopExample } from "./examples/D9S6-useEffect-InfiniteEffectLoopExample.tsx";
-import { StaleCounter } from "./examples/D9S7-useEffect-StaleCounter.tsx";
+import { StaleCounter } from "./examples/D9S7B-useEffect-StaleCounter.tsx";
 import { DerivedValueExample } from "./examples/D9EX4-DerivedValueExample.tsx";
 import { TaskTimerExample } from "./examples/D9EX5-useEffect-TaskTimerExample.tsx";
 import { TimerControls } from "./examples/D14S6-useRef-TimerControls";
@@ -43,23 +43,23 @@ export function Playground() {
       </header>
 
       <PlaygroundCard
-        title="Closure Counter"
-        description="Demonstrate lexical scope and independent bindings."
-        lessonId="D9S7"
-        tag="JavaScript"
-      >
-        <button type="button" onClick={handleRunCounter}>
-          Run Example
-        </button>
-      </PlaygroundCard>
-
-      <PlaygroundCard
         title="Counter Example"
         description="Demonstrates a simple counter with state management."
         lessonId="D6EX5"
         tag="React"
       >
         <Counter />
+      </PlaygroundCard>
+
+      <PlaygroundCard
+        title="StrictMode Demo"
+        description="Inspect effect setup, cleanup and timer behavior."
+        lessonId="D9S2"
+        tag="React"
+        startLabel="Run Demo"
+        stopLabel="Stop Demo"
+      >
+        <StrictModeDemo />
       </PlaygroundCard>
 
       <PlaygroundCard
@@ -106,26 +106,6 @@ export function Playground() {
       </PlaygroundCard>
 
       <PlaygroundCard
-        title="Derived Value"
-        description="Demonstrates calculating derived values directly from state without redundant effects or additional state."
-        lessonId="D9EX4"
-        tag="React"
-      >
-        <DerivedValueExample />
-      </PlaygroundCard>
-
-      <PlaygroundCard
-        title="StrictMode Demo"
-        description="Inspect effect setup, cleanup and timer behavior."
-        lessonId="D9S2"
-        tag="React"
-        startLabel="Run Demo"
-        stopLabel="Stop Demo"
-      >
-        <StrictModeDemo />
-      </PlaygroundCard>
-
-      <PlaygroundCard
         title="Infinite Effect Loop"
         description="Demonstrates an effect that repeatedly updates its own dependency."
         lessonId="D9S6"
@@ -137,14 +117,34 @@ export function Playground() {
       </PlaygroundCard>
 
       <PlaygroundCard
+        title="Closure Counter"
+        description="Demonstrate lexical scope and independent bindings."
+        lessonId="D9S7A"
+        tag="JavaScript"
+      >
+        <button type="button" onClick={handleRunCounter}>
+          Run Example
+        </button>
+      </PlaygroundCard>
+
+      <PlaygroundCard
         title="Stale Closure"
         description="Demonstrates stale closures in useEffect and how functional updates access the latest state."
-        lessonId="D9S7"
+        lessonId="D9S7B"
         tag="React"
         startLabel="Start Counter"
         stopLabel="Stop Counter"
       >
         <StaleCounter />
+      </PlaygroundCard>
+
+      <PlaygroundCard
+        title="Derived Value"
+        description="Demonstrates calculating derived values directly from state without redundant effects or additional state."
+        lessonId="D9EX4"
+        tag="React"
+      >
+        <DerivedValueExample />
       </PlaygroundCard>
 
       <PlaygroundCard
