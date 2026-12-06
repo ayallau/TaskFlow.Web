@@ -1,25 +1,51 @@
+:root {
+  color-scheme: light;
+
+  --bg-color: #ffffff;
+  --text-color: #1f2937;
+
+  --nav-text: #374151;
+  --nav-hover: #f3f4f6;
+  --nav-active-bg: #dbeafe;
+  --nav-active-text: #1d4ed8;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-color: #111827;
+  --text-color: #f3f4f6;
+
+  --nav-text: #d1d5db;
+  --nav-hover: #374151;
+  --nav-active-bg: #1e3a8a;
+  --nav-active-text: #bfdbfe;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
 
 .nav-link {
   display: block;
   padding: 8px 12px;
-  color: #374151;
+  color: var(--nav-text);
   text-decoration: none;
   border-radius: 6px;
 }
 
 .nav-link:hover {
-  background-color: #f3f4f6;
+  background-color: var(--nav-hover);
 }
 
 .nav-link.active {
-  background-color: #dbeafe;
-  color: #1d4ed8;
+  background-color: var(--nav-active-bg);
+  color: var(--nav-active-text);
   font-weight: 600;
 }
