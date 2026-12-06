@@ -1,18 +1,13 @@
 import { Navigate, Outlet, useLocation } from "react-router";
-import type { AuthUser } from "../types/auth";
 import { routePaths } from "./routePaths";
+import { useAuth } from "../hooks/useAuth";
 
-type ProtectedRouteProps = {
-  user: AuthUser | null;
-};
-
-export function ProtectedRoute({ user }: ProtectedRouteProps) {
+export function ProtectedRoute() {
+  const { isAuthenticated } = useAuth();
   const location = useLocation();
 
-  if (!user) {
-    return (
-      <Navigate to={routePaths.login} replace state={{ from: location }} />
-    );
+  if (!isAuthenticated) {
+    return <Navigate to={routePaths.login} replace state={{ from: location }} />;
   }
 
   return <Outlet />;
