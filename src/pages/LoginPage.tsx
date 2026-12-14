@@ -2,22 +2,18 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { LoginForm } from "../components/auth/LoginForm";
 import { Section } from "../components/shared/Section";
 import { routePaths } from "../routes/routePaths";
-import type { AuthUser } from "../types/auth";
 import type { LoginFormValues } from "../types/loginFormValues";
+import { useAuth } from "../hooks/useAuth";
 
-type LoginPageProps = {
-  user: AuthUser | null;
-  onLogin: (values: LoginFormValues) => boolean;
-};
-
-export function LoginPage({ user, onLogin }: LoginPageProps) {
+export function LoginPage() {
+  const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const from = location.state?.from;
 
   function handleLogin(values: LoginFormValues): boolean {
-    const success = onLogin(values);
+    const success = login(values);
 
     if (success) {
       const destination =

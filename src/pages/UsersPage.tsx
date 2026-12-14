@@ -3,16 +3,13 @@ import { UserCard } from "../components/user/UserCard";
 import { Card } from "../components/shared/Card";
 import { Section } from "../components/shared/Section";
 import { getUsers, updateUser } from "../services/usersService";
-import type { AuthUser } from "../types/auth";
 import { Link } from "react-router";
 import { routePaths } from "../routes/routePaths";
+import { useAuth } from "../hooks/useAuth";
 
-type UsersPageProps = {
-  role: AuthUser["role"] | undefined;
-};
-
-export function UsersPage({ role }: UsersPageProps) {
-  const isAdmin = role === "admin";
+export function UsersPage() {
+  const { user: authenticatedUser } = useAuth();
+  const isAdmin = authenticatedUser?.role === "admin";
   const [users, setUsers] = useState(getUsers());
 
   function handlePromoteUserTitle(userId: string) {
@@ -43,10 +40,7 @@ export function UsersPage({ role }: UsersPageProps) {
           <Link to={`${routePaths.users}/${user.id}`}>View Details</Link>
           {isAdmin && (
             <p>
-              <button
-                type="button"
-                onClick={() => handlePromoteUserTitle(user.id)}
-              >
+              <button type="button" onClick={() => handlePromoteUserTitle(user.id)}>
                 Promote User Title
               </button>
             </p>

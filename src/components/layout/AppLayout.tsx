@@ -4,19 +4,17 @@ import { Sidebar } from "./Sidebar";
 import { MainContent } from "./MainContent";
 import { Section } from "../shared/Section";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { useAuth } from "../../hooks/useAuth";
 
-type AppLayoutProps = {
-  onLogout: () => void;
-};
-
-export function AppLayout({ onLogout }: AppLayoutProps) {
+export function AppLayout() {
+  const { logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useLocalStorage<boolean>("taskflow.sidebarOpen", true);
 
   return (
     <>
       <Header title="TaskFlow" />
       <div>
-        <button type="button" onClick={onLogout}>
+        <button type="button" onClick={logout}>
           Logout
         </button>
       </div>
