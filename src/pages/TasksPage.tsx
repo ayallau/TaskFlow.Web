@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import type { Task } from "../types/task";
 import { Section } from "../components/shared/Section";
 import { TaskForm } from "../components/task/TaskForm";
@@ -7,14 +7,15 @@ import { TaskSearch } from "../components/task/TaskSearch";
 import { getTasks } from "../services/tasksService";
 import { useSearchParams } from "react-router";
 import { useToggle } from "../hooks/useToggle";
-
-type LoadStatus = "idle" | "loading" | "success" | "error";
+import { tasksReducer, initialTasksState } from "../reducers/tasksReducer";
 
 export function TasksPage() {
   // ═══════════════════════════════════════════════════════════
   // Constants and Local State Management
   // ═══════════════════════════════════════════════════════════
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [state, dispatch] = useReducer(tasksReducer, initialTasksState);
+
+  const { tasks, loadStatus, loadError } = state;
 
   const [searchParams, setSearchParams] = useSearchParams();
   const searchTerm = searchParams.get("search") ?? "";
@@ -41,8 +42,6 @@ export function TasksPage() {
   const visibleTasksCount = visibleTasks.length;
   // --- ---
 
-  const [loadStatus, setLoadStatus] = useState<LoadStatus>("idle");
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const { value: isTaskFormOpen, toggle: toggleTaskForm } = useToggle(false);
@@ -111,24 +110,15 @@ export function TasksPage() {
   }
 
   function handleAddTask(task: Task) {
-    setTasks((prevTasks) => [...prevTasks, task]);
+    dispatch({ type: "add", task });
   }
 
   function handleDeleteTask(taskId: number) {
-    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== taskId));
+    dispatch({ type: "delete", taskId });
   }
 
   function handleToggleStatus(taskId: number) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === taskId
-          ? {
-              ...task,
-              status: task.status === "open" ? "done" : "open",
-            }
-          : task,
-      ),
-    );
+    dispatch({ type: "toggleStatus", taskId });
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -139,21 +129,18 @@ export function TasksPage() {
     const controller = new AbortController();
 
     async function loadTasks() {
-      setLoadStatus("loading");
-      setLoadError(null);
+      dispatch({ type: "loadStart" });
 
       try {
         const data = await getTasks(controller.signal);
 
         if (controller.signal.aborted) return;
 
-        setTasks(data);
-        setLoadStatus("success");
+        dispatch({ type: "loadSuccess", tasks: data });
       } catch (error) {
         if (controller.signal.aborted) return;
 
-        setLoadError(error instanceof Error ? error.message : "Failed to load tasks");
-        setLoadStatus("error");
+        dispatch({ type: "loadError", error: error instanceof Error ? error.message : "Failed to load tasks" });
       }
     }
 
