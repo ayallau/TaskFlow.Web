@@ -8,6 +8,7 @@ import { getTasks } from "../services/tasksService";
 import { useSearchParams } from "react-router";
 import { useToggle } from "../hooks/useToggle";
 import { tasksReducer, initialTasksState } from "../reducers/tasksReducer";
+import { EditTaskForm } from "../components/task/EditTaskForm";
 
 export function TasksPage() {
   // ═══════════════════════════════════════════════════════════
@@ -16,6 +17,10 @@ export function TasksPage() {
   const [state, dispatch] = useReducer(tasksReducer, initialTasksState);
 
   const { tasks, loadStatus, loadError } = state;
+
+  const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
+
+  const selectedTask = tasks.find((task) => task.id === editingTaskId) ?? null;
 
   const [searchParams, setSearchParams] = useSearchParams();
   const searchTerm = searchParams.get("search") ?? "";
@@ -121,6 +126,19 @@ export function TasksPage() {
     dispatch({ type: "toggleStatus", taskId });
   }
 
+  function handleEditTask(taskId: number) {
+    setEditingTaskId(taskId);
+  }
+
+  function handleSaveTask(updatedTask: Task) {
+    dispatch({ type: "update", task: updatedTask });
+    setEditingTaskId(null);
+  }
+
+  function handleCancelEdit() {
+    setEditingTaskId(null);
+  }
+
   // ═══════════════════════════════════════════════════════════
   // Effects
   // ═══════════════════════════════════════════════════════════
@@ -217,9 +235,17 @@ export function TasksPage() {
         )}
 
         {loadStatus === "success" && tasks.length > 0 && (
-          <TaskList tasks={visibleTasks} onDelete={handleDeleteTask} onToggleStatus={handleToggleStatus} />
+          <TaskList
+            tasks={visibleTasks}
+            onDelete={handleDeleteTask}
+            onToggleStatus={handleToggleStatus}
+            onEdit={handleEditTask}
+          />
         )}
       </Section>
+      {selectedTask && (
+        <EditTaskForm key={selectedTask.id} task={selectedTask} onSave={handleSaveTask} onCancel={handleCancelEdit} />
+      )}
     </Section>
   );
 }
