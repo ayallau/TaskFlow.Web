@@ -46,9 +46,9 @@ export function TaskDetailsPage() {
       <h1>{task.title}</h1>
       <p>ID: {task.id}</p>
       <p>Status: {task.status}</p>
+      {task.description && <p>{task.description}</p>}
       <p>Priority: {task.priority}</p>
       <p>Assignee: {task.assignee}</p>
-      {task.description && <p>{task.description}</p>}
 
       <Link to={routePaths.tasks}>Back to Tasks</Link>
 
