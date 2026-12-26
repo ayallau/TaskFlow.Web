@@ -69,11 +69,22 @@ export function EditTaskForm({ task, onSave, onCancel }: EditTaskFormProps) {
 
       <div>
         <label htmlFor="edit-task-priority">Priority</label>
-        <select id="edit-task-priority" {...register("priority")}>
+        <select
+          id="edit-task-priority"
+          aria-invalid={!!errors.priority}
+          aria-describedby={errors.priority ? "edit-task-priority-error" : undefined}
+          {...register("priority")}
+        >
           <option value="low">Low</option>
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select>
+
+        {errors.priority && (
+          <p id="edit-task-priority-error" role="alert">
+            {errors.priority.message}
+          </p>
+        )}
       </div>
 
       <div>

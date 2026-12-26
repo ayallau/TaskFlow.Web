@@ -83,11 +83,22 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
 
       <div>
         <label htmlFor="task-priority">Priority</label>
-        <select id="task-priority" {...register("priority")}>
+        <select
+          id="task-priority"
+          aria-invalid={!!errors.priority}
+          aria-describedby={errors.priority ? "task-priority-error" : undefined}
+          {...register("priority")}
+        >
           <option value="low">Low</option>
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select>
+
+        {errors.priority && (
+          <p id="task-priority-error" role="alert">
+            {errors.priority.message}
+          </p>
+        )}
       </div>
 
       <div>
