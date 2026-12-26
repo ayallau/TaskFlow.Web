@@ -20,7 +20,8 @@ export type TasksAction =
   | { type: "loadError"; error: string }
   | { type: "add"; task: Task }
   | { type: "delete"; taskId: number }
-  | { type: "toggleStatus"; taskId: number };
+  | { type: "toggleStatus"; taskId: number }
+  | { type: "update"; task: Task };
 
 export function tasksReducer(
   state: TasksState,
@@ -70,6 +71,13 @@ export function tasksReducer(
         ),
       };
 
+    case "update":
+      return {
+        ...state,
+        tasks: state.tasks.map((task) =>
+          task.id === action.task.id ? action.task : task,
+        ),
+      };
     default:
       return state;
   }

@@ -6,17 +6,10 @@ import { routePaths } from "../../routes/routePaths";
 type TaskCardProps = Task & {
   onDelete: (taskId: number) => void;
   onToggleStatus: (taskId: number) => void;
+  onEdit: (taskId: number) => void;
 };
 
-export function TaskCard({
-  id,
-  title,
-  status,
-  priority,
-  assignee,
-  onDelete,
-  onToggleStatus,
-}: TaskCardProps) {
+export function TaskCard({ id, title, status, priority, assignee, onDelete, onToggleStatus, onEdit }: TaskCardProps) {
   return (
     <Card>
       <h3>{title}</h3>
@@ -29,6 +22,10 @@ export function TaskCard({
 
       <button type="button" onClick={() => onToggleStatus(id)}>
         Toggle status
+      </button>
+
+      <button type="button" onClick={() => onEdit(id)}>
+        Edit
       </button>
 
       <button type="button" onClick={() => onDelete(id)}>

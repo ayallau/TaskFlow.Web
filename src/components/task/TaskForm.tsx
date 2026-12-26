@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import type { TaskFormValues, TaskFormErrors, TaskFormTouched } from "../../types/taskFormValues";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { taskSchema } from "../../schemas/taskSchema";
+import type { TaskFormValues } from "../../types/taskFormValues";
 import type { Task } from "../../types/task";
 
 type TaskFormProps = {
@@ -13,106 +16,51 @@ const initialValues: TaskFormValues = {
   assignee: "",
 };
 
-const initialTouched: TaskFormTouched = {
-  title: false,
-  description: false,
-  priority: false,
-  assignee: false,
-};
-
-//==================== Validation
-
-function validateTaskForm(values: TaskFormValues): TaskFormErrors {
-  const errors: TaskFormErrors = {};
-
-  if (!values.title.trim()) {
-    errors.title = "Title is required";
-  } else if (values.title.trim().length < 3) {
-    errors.title = "Title must be at least 3 characters long";
-  }
-
-  if (values.description.length > 500) {
-    errors.description = "Description must not exceed 500 characters";
-  }
-
-  if (!values.assignee.trim()) {
-    errors.assignee = "Assignee is required";
-  }
-
-  return errors;
+function createTask(values: TaskFormValues): Task {
+  return {
+    ...values,
+    id: Date.now(),
+    status: "open",
+  };
 }
 
-//==================== Task Form
-
 export function TaskForm({ onAddTask }: TaskFormProps) {
-  const [form, setForm] = useState<TaskFormValues>(initialValues);
-  const [touched, setTouched] = useState<TaskFormTouched>(initialTouched);
-  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setFocus,
+    formState: { errors },
+  } = useForm<TaskFormValues>({
+    resolver: zodResolver(taskSchema),
+    defaultValues: initialValues,
+    mode: "onTouched",
+  });
 
-  const titleInputRef = useRef<HTMLInputElement>(null);
-
-  const currentErrors = validateTaskForm(form);
-  const showTitleError = (touched.title || submitAttempted) && Boolean(currentErrors.title);
-  const showAssigneeError = (touched.assignee || submitAttempted) && Boolean(currentErrors.assignee);
-  const showDescriptionError = (touched.description || submitAttempted) && Boolean(currentErrors.description);
-
-  //==================== Task Form > Handlers
-
-  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitAttempted(true);
-
-    const validationErrors = validateTaskForm(form);
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
-
-    const newTask: Task = {
-      id: Date.now(),
-      status: "open",
-      ...form,
-      title: form.title.trim(),
-      assignee: form.assignee.trim(),
-    };
-
-    onAddTask(newTask);
-    setForm(initialValues);
-    setTouched(initialTouched);
-    setSubmitAttempted(false);
+  function onSubmit(data: TaskFormValues) {
+    onAddTask(createTask(data));
+    reset();
   }
-
-  function handleBlur(field: keyof TaskFormTouched) {
-    setTouched((prev) => ({
-      ...prev,
-      [field]: true,
-    }));
-  }
-
-  //==================== Effects
 
   useEffect(() => {
-    titleInputRef.current?.focus();
-  }, []);
-
-  //==================== Render
+    setFocus("title");
+  }, [setFocus]);
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div>
         <label htmlFor="task-title">Title</label>
         <input
-          ref={titleInputRef}
-          type="text"
           id="task-title"
-          value={form.title}
-          onChange={(event) => setForm({ ...form, title: event.currentTarget.value })}
-          onBlur={() => handleBlur("title")}
-          aria-invalid={showTitleError}
-          aria-describedby={showTitleError ? "task-title-error" : undefined}
+          type="text"
+          aria-invalid={!!errors.title}
+          aria-describedby={errors.title ? "task-title-error" : undefined}
+          {...register("title")}
         />
-        {showTitleError && (
+
+        {errors.title && (
           <p id="task-title-error" role="alert">
-            {currentErrors.title}
+            {errors.title.message}
           </p>
         )}
       </div>
@@ -121,14 +69,14 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
         <label htmlFor="task-description">Description</label>
         <textarea
           id="task-description"
-          value={form.description}
-          onChange={(event) => setForm({ ...form, description: event.currentTarget.value })}
-          aria-invalid={showDescriptionError}
-          aria-describedby={showDescriptionError ? "task-description-error" : undefined}
+          aria-invalid={!!errors.description}
+          aria-describedby={errors.description ? "task-description-error" : undefined}
+          {...register("description")}
         />
-        {showDescriptionError && (
+
+        {errors.description && (
           <p id="task-description-error" role="alert">
-            {currentErrors.description}
+            {errors.description.message}
           </p>
         )}
       </div>
@@ -137,40 +85,40 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
         <label htmlFor="task-priority">Priority</label>
         <select
           id="task-priority"
-          value={form.priority}
-          onChange={(event) =>
-            setForm({
-              ...form,
-              priority: event.currentTarget.value as TaskFormValues["priority"],
-            })
-          }
+          aria-invalid={!!errors.priority}
+          aria-describedby={errors.priority ? "task-priority-error" : undefined}
+          {...register("priority")}
         >
           <option value="low">Low</option>
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select>
+
+        {errors.priority && (
+          <p id="task-priority-error" role="alert">
+            {errors.priority.message}
+          </p>
+        )}
       </div>
 
       <div>
         <label htmlFor="task-assignee">Assignee</label>
         <input
-          type="text"
           id="task-assignee"
-          value={form.assignee}
-          onChange={(event) => setForm({ ...form, assignee: event.currentTarget.value })}
-          aria-invalid={showAssigneeError}
-          aria-describedby={showAssigneeError ? "task-assignee-error" : undefined}
+          type="text"
+          aria-invalid={!!errors.assignee}
+          aria-describedby={errors.assignee ? "task-assignee-error" : undefined}
+          {...register("assignee")}
         />
-        {showAssigneeError && (
+
+        {errors.assignee && (
           <p id="task-assignee-error" role="alert">
-            {currentErrors.assignee}
+            {errors.assignee.message}
           </p>
         )}
       </div>
 
       <button type="submit">Create Task</button>
-
-      {/* <pre>{JSON.stringify(form, null, 2)}</pre> */}
     </form>
   );
 }

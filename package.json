@@ -15,10 +15,13 @@
     "archive": "node scripts/run_git_archive.js"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.29",
     "prettier": "^3.9.9",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router": "^7.18.5"
+    "react-hook-form": "^7.94.0",
+    "react-router": "^7.18.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
