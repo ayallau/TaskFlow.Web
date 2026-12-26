@@ -1,9 +1,4 @@
-import type { Task } from "./task";
+import { z } from "zod";
+import { taskSchema } from "../schemas/taskSchema";
 
-export type TaskFormValues = Pick<Task, "title" | "priority" | "assignee"> & {
-  description: string;
-};
-
-export type TaskFormErrors = Partial<Record<keyof TaskFormValues, string>>;
-
-export type TaskFormTouched = Record<keyof TaskFormValues, boolean>;
+export type TaskFormValues = z.infer<typeof taskSchema>;
