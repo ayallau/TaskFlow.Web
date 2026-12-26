@@ -1,5 +1,4 @@
-import { useState } from "react";
-import type { SubmitEvent } from "react";
+import { useForm } from "react-hook-form";
 import type { LoginFormValues } from "../../types/loginFormValues";
 
 type LoginFormProps = {
@@ -7,37 +6,50 @@ type LoginFormProps = {
 };
 
 export function LoginForm({ onLogin }: LoginFormProps) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loginError, setLoginError] = useState("");
-
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const success = onLogin({ email, password });
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+  function onSubmit(data: LoginFormValues) {
+    const success = onLogin(data);
 
     if (!success) {
-      setLoginError("Invalid email or password");
-      return;
+      setError("root.server", {
+        type: "server",
+        message: "Invalid email or password",
+      });
     }
-
-    setLoginError("");
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <div>
         <label htmlFor="email">Email</label>
 
         <input
           type="email"
           id="email"
-          name="email"
           autoComplete="username"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.currentTarget.value)}
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? "email-error" : undefined}
+          {...register("email", {
+            required: "Email is required",
+            pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Invalid email address" },
+          })}
         />
+
+        {errors.email && (
+          <p id="email-error" role="alert">
+            {errors.email.message}
+          </p>
+        )}
       </div>
 
       <div>
@@ -46,15 +58,22 @@ export function LoginForm({ onLogin }: LoginFormProps) {
         <input
           type="password"
           id="password"
-          name="password"
           autoComplete="current-password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.currentTarget.value)}
+          aria-invalid={!!errors.password}
+          aria-describedby={errors.password ? "password-error" : undefined}
+          {...register("password", {
+            required: "Password is required",
+          })}
         />
+        {errors.password && (
+          <p id="password-error" role="alert">
+            {errors.password.message}
+          </p>
+        )}
       </div>
 
-      {loginError && <p role="alert">{loginError}</p>}
+      {errors.root?.server && <p role="alert">{errors.root.server.message}</p>}
+
       <button type="submit">Login</button>
     </form>
   );
